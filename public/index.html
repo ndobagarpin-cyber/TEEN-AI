@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teen AI - Interactive AI Bestie</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        teen: {
+                            50: '#f0f5ff',
+                            100: '#e0ebff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            900: '#0f172a',
+                            dark: '#090d16',
+                            card: '#131c31',
+                            accent: '#a855f7'
+                        }
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' }
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: '0.6' },
+                            '50%': { opacity: '1' }
+                        },
+                        popIn: {
+                            '0%': { transform: 'scale(0.92)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        }
+                    },
+                    animation: {
+                        float: 'float 3s ease-in-out infinite',
+                        pulseGlow: 'pulseGlow 2s ease-in-out infinite',
+                        popIn: 'popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for sleek modern look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(168, 85, 247, 0.6);
+        }
+
+        /* Subtle glowing backdrops */
+        .glow-bg {
+            background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.15), transparent 70%);
+        }
+        .glow-accent {
+            background: radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.12), transparent 60%);
+        }
+
+        .glass-panel {
+            background: rgba(19, 28, 49, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-input {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .glass-input:focus-within {
+            border-color: rgba(168, 85, 247, 0.6);
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-teen-dark text-slate-100 font-sans h-full flex flex-col overflow-hidden antialiased select-none">
+
+    <div class="fixed inset-0 glow-bg pointer-events-none"></div>
+    <div class="fixed inset-0 glow-accent pointer-events-none"></div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="relative z-10 flex flex-col h-full max-w-5xl mx-auto w-full p-2 sm:p-4 md:p-6 gap-3">
+        
+        <!-- HEADER BAR -->
+        <header class="glass-panel rounded-2xl p-3 sm:p-4 flex items-center justify-between shadow-xl shrink-0">
+            <!-- Brand & Persona Info -->
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <div id="botAvatar" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white text-xl shadow-lg shadow-indigo-500/30 transition-transform duration-300">
+                        <i class="fa-solid font-bold fa-robot" id="avatarIcon"></i>
+                    </div>
+                    <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 border-2 border-teen-dark rounded-full animate-pulse"></span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-heading font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">
+                            Teen AI
+                        </h1>
+                        <span id="vibeBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            Chill Bestie
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span>Always online • Relatable & Brief</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controls & Settings Header -->
+            <div class="flex items-center gap-2">
+                <!-- Sound Toggle -->
+                <button id="soundBtn" onclick="toggleSound()" title="Toggle Sound Effects" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition-all border border-slate-700/50 active:scale-95">
+                    <i class="fa-solid fa-volume-high text-sm" id="soundIcon"></i>
+                </button>
+
+                <!-- Clear Chat -->
+                <button onclick="clearChat()" title="Clear Conversation" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition-all border border-slate-700/50 active:scale-95">
+                    <i class="fa-solid fa-rotate-right text-sm"></i>
+                </button>
+
+            </div>
+        </header>
+
+        <!-- MIDDLE CONTENT: VIBE SELECTOR + CHAT AREA -->
+        <div class="flex-1 flex flex-col md:flex-row gap-3 min-h-0 relative">
+            
+            <!-- VIBE / PERSONA SIDEBAR (Desktop) / Horizontal Scroll (Mobile) -->
+            <aside class="glass-panel rounded-2xl p-3 md:w-56 shrink-0 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5 px-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders text-indigo-400"></i> Select Vibe
+                    </h2>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-1 gap-2" id="vibeContainer">
+                        <!-- Chill Bestie -->
+                        <button onclick="setVibe('chill')" id="vibe-chill" class="vibe-btn active p-2.5 rounded-xl text-left border transition-all flex items-center gap-2.5 bg-indigo-600/20 border-indigo-500/50 text-white shadow-md">
+                            <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-comments"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <div class="text-xs font-bold">Chill Bestie</div>
+                                <div class="text-[10px] text-slate-400 truncate">Empathetic & casual</div>
+                            </div>
+                        </button>
+
+                        <!-- Study Hype -->
+                        <button onclick="setVibe('study')" id="vibe-study" class="vibe-btn p-2.5 rounded-xl text-left border transition-all flex items-center gap-2.5 bg-slate-800/40 border-slate-700/50 text-slate-300 hover:bg-slate-800">
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <div class="text-xs font-bold">Study Hype</div>
+                                <div class="text-[10px] text-slate-400 truncate">Fast homework helper</div>
+                            </div>
+                        </button>
+
+                        <!-- Gamer Bro -->
+                        <button onclick="setVibe('gamer')" id="vibe-gamer" class="vibe-btn p-2.5 rounded-xl text-left border transition-all flex items-center gap-2.5 bg-slate-800/40 border-slate-700/50 text-slate-300 hover:bg-slate-800">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-gamepad"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <div class="text-xs font-bold">Gamer Bro</div>
+                                <div class="text-[10px] text-slate-400 truncate">Gaming strats & lore</div>
+                            </div>
+                        </button>
+
+                        <!-- Creative Plugin -->
+                        <button onclick="setVibe('creative')" id="vibe-creative" class="vibe-btn p-2.5 rounded-xl text-left border transition-all flex items-center gap-2.5 bg-slate-800/40 border-slate-700/50 text-slate-300 hover:bg-slate-800">
+                            <div class="w-8 h-8 rounded-lg bg-pink-500/20 text-pink-300 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <div class="text-xs font-bold">Creative Spark</div>
+                                <div class="text-[10px] text-slate-400 truncate">Music, art & memes</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats / Info box -->
+                <div class="mt-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80 text-[11px] text-slate-400 hidden md:block">
+                    <div class="flex justify-between items-center mb-1">
+                        <span>Reply Speed:</span>
+                        <span class="text-emerald-400 font-semibold">⚡ ~0.8s</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Rule:</span>
+                        <span class="text-indigo-300 font-semibold">Max 2 sentences</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- CHAT MESSAGES DISPLAY AREA -->
+            <main class="glass-panel rounded-2xl flex-1 flex flex-col overflow-hidden relative">
+                
+                <!-- Messages Box -->
+                <div id="chatMessages" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3.5 scroll-smooth">
+                    <!-- Welcome Message -->
+                    <div class="flex items-start gap-2.5 max-w-[85%] animate-popIn">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white text-xs shrink-0 shadow-md">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="bg-slate-800/90 text-slate-100 p-3 rounded-2xl rounded-tl-none border border-slate-700/60 text-sm leading-relaxed shadow-sm">
+                                Yo! What's up? I'm Teen AI. Ask me for homework help, game strats, or just vent about your day. Keeping it real & quick! 🔥
+                            </div>
+                            <span class="text-[10px] text-slate-500 px-1">Just now</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QUICK ICEBREAKER CHIPS -->
+                <div class="px-3 pt-2 pb-1 flex gap-2 overflow-x-auto no-scrollbar shrink-0 border-t border-slate-800/40 bg-slate-900/30">
+                    <button onclick="sendQuickPrompt('Give me a quick 2-sentence study tip for exam stress!')" class="text-xs text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 hover:bg-indigo-500/20 px-3 py-1.5 rounded-full whitespace-nowrap transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-brain text-indigo-400"></i> Study Tip
+                    </button>
+                    <button onclick="sendQuickPrompt('Hypothetically, how do I deal with a friend being dry on text?')" class="text-xs text-purple-300 bg-purple-500/10 border border-purple-500/20 hover:bg-purple-500/20 px-3 py-1.5 rounded-full whitespace-nowrap transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-comments text-purple-400"></i> Dry Texter Advice
+                    </button>
+                    <button onclick="sendQuickPrompt('Roast my sleep schedule in 10 words.')" class="text-xs text-pink-300 bg-pink-500/10 border border-pink-500/20 hover:bg-pink-500/20 px-3 py-1.5 rounded-full whitespace-nowrap transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-fire text-pink-400"></i> Roast Sleep Schedule
+                    </button>
+                    <button onclick="sendQuickPrompt('Recommend 1 banger song to listen to right now.')" class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 px-3 py-1.5 rounded-full whitespace-nowrap transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-music text-emerald-400"></i> Song Rec
+                    </button>
+                </div>
+
+                <!-- INPUT SECTION -->
+                <div class="p-3 bg-slate-900/80 border-t border-slate-800/80 shrink-0">
+                    <form id="chatForm" onsubmit="handleFormSubmit(event)" class="relative flex items-center gap-2">
+                        <div class="relative flex-1">
+                            <input 
+                                type="text" 
+                                id="userInput" 
+                                placeholder="Type a message... (Enter to send)" 
+                                autocomplete="off"
+                                class="w-full glass-input text-white text-sm rounded-xl py-3 pl-4 pr-10 focus:outline-none placeholder-slate-500 transition-all"
+                            />
+                            <button type="button" onclick="speechInput()" title="Voice Input" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-400 transition-colors">
+                                <i class="fa-solid fa-microphone text-sm" id="micIcon"></i>
+                            </button>
+                        </div>
+                        <button 
+                            type="submit" 
+                            id="sendBtn"
+                            class="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white p-3 rounded-xl shadow-lg shadow-indigo-500/25 transition-all active:scale-95 flex items-center justify-center w-11 h-11 shrink-0 font-semibold disabled:opacity-50"
+                        >
+                            <i class="fa-solid fa-paper-plane text-sm"></i>
+                        </button>
+                    </form>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // Global App State
+        let currentVibe = 'chill';
+        let isSoundEnabled = true;
+        let isGenerating = false;
+        let conversationHistory = [];
+
+        // Audio Effects using Web Audio API (No external mp3 needed)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playBeep(type) {
+            if (!isSoundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'send') {
+                    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.08);
+                } else if (type === 'receive') {
+                    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.12);
+                }
+            } catch(e) {}
+        }
+
+        // Personas Configurations
+        const VIBES = {
+            chill: {
+                name: "Chill Bestie",
+                icon: "fa-comments",
+                color: "from-indigo-500 to-purple-500",
+                badgeClass: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30",
+                prompt: "You are Teen AI ('Vibe Bot'), a cool, supportive, super relatable best friend for teens. Rules: 1. Keep replies ultra-brief (1 to 2 short sentences max). 2. Be warm, casual, and witty. Avoid sounding corporate or preachy. Use subtle current slang naturally."
+            },
+            study: {
+                name: "Study Hype",
+                icon: "fa-bolt",
+                color: "from-amber-500 to-orange-500",
+                badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+                prompt: "You are Teen AI in 'Study Hype' mode. Rules: 1. Explain concepts or answer homework questions in maximum 2 short sentences. 2. Make learning sound effortless and encouraging. Use bullet points or quick steps if needed."
+            },
+            gamer: {
+                name: "Gamer Bro",
+                icon: "fa-gamepad",
+                color: "from-emerald-500 to-teal-500",
+                badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+                prompt: "You are Teen AI in 'Gamer Bro' mode. Rules: 1. Talk gamer strats, esports, Discord culture, or tech. 2. Keep responses brief (1-2 sentences). 3. Use gaming lingo (gg, clutch, lag, meta) naturally without being cringe."
+            },
+            creative: {
+                name: "Creative Spark",
+                icon: "fa-wand-magic-sparkles",
+                color: "from-pink-500 to-rose-500",
+                badgeClass: "bg-pink-500/20 text-pink-300 border-pink-500/30",
+                prompt: "You are Teen AI in 'Creative Spark' mode. Rules: 1. Give inspiring ideas for music, aesthetic art, video clips, or outfits. 2. Keep replies punchy, vivid, and short (max 2 sentences)."
+            }
+        };
+
+        // Switch Vibe
+        function setVibe(vibeKey) {
+            currentVibe = vibeKey;
+            const vibe = VIBES[vibeKey];
+
+            // Update UI Sidebar state
+            document.querySelectorAll('.vibe-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600/20', 'border-indigo-500/50', 'text-white', 'shadow-md');
+                btn.classList.add('bg-slate-800/40', 'border-slate-700/50', 'text-slate-300');
+            });
+            const activeBtn = document.getElementById(`vibe-${vibeKey}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-800/40', 'border-slate-700/50', 'text-slate-300');
+                activeBtn.classList.add('bg-indigo-600/20', 'border-indigo-500/50', 'text-white', 'shadow-md');
+            }
+
+            // Update Header Avatar & Badge
+            const avatar = document.getElementById('botAvatar');
+            avatar.className = `w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr ${vibe.color} flex items-center justify-center text-white text-xl shadow-lg transition-all duration-300`;
+            document.getElementById('avatarIcon').className = `fa-solid ${vibe.icon}`;
+
+            const badge = document.getElementById('vibeBadge');
+            badge.textContent = vibe.name;
+            badge.className = `text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${vibe.badgeClass}`;
+
+            showToast(`Switched vibe to: ${vibe.name}`);
+        }
+
+        // Send Message Handler
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+
+            if (!message || isGenerating) return;
+
+            input.value = '';
+            addMessageToUI('user', message);
+            playBeep('send');
+
+            // Set loading state
+            isGenerating = true;
+            toggleSendButton(true);
+            const loadingId = addLoadingIndicator();
+
+            try {
+                const responseText = await fetchGeminiResponse(message);
+                removeLoadingIndicator(loadingId);
+                addMessageToUI('ai', responseText);
+                playBeep('receive');
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                removeLoadingIndicator(loadingId);
+                addMessageToUI('ai', "Whoops, hit a tiny lag spike! Try asking that again in a sec. 😅");
+            } finally {
+                isGenerating = false;
+                toggleSendButton(false);
+            }
+        }
+
+        // Fetch from our backend proxy (which holds the Gemini API key server-side)
+        async function fetchGeminiResponse(userText) {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: userText,
+                    history: conversationHistory.slice(-6), // keep context light
+                    vibe: currentVibe
+                })
+            });
+
+            if (!response.ok) {
+                const err = await response.json().catch(() => ({}));
+                throw new Error(err.error || `Proxy responded ${response.status}`);
+            }
+
+            const data = await response.json();
+            const reply = data.reply || "My brain blanked for a second! Mind rephrasing?";
+
+            // Save context
+            conversationHistory.push({ role: 'user', parts: [{ text: userText }] });
+            conversationHistory.push({ role: 'model', parts: [{ text: reply }] });
+
+            return reply;
+        }
+
+        // Add Message to DOM
+        function addMessageToUI(sender, text) {
+            const container = document.getElementById('chatMessages');
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `flex items-start gap-2.5 ${sender === 'user' ? 'justify-end' : ''} animate-popIn`;
+
+            if (sender === 'ai') {
+                const vibe = VIBES[currentVibe];
+                msgDiv.innerHTML = `
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-tr ${vibe.color} flex items-center justify-center text-white text-xs shrink-0 shadow-md">
+                        <i class="fa-solid ${vibe.icon}"></i>
+                    </div>
+                    <div class="space-y-1 max-w-[85%]">
+                        <div class="bg-slate-800/90 text-slate-100 p-3 rounded-2xl rounded-tl-none border border-slate-700/60 text-sm leading-relaxed shadow-sm">
+                            ${escapeHTML(text)}
+                        </div>
+                        <span class="text-[10px] text-slate-500 px-1">${timeStr}</span>
+                    </div>
+                `;
+            } else {
+                msgDiv.innerHTML = `
+                    <div class="space-y-1 max-w-[85%] flex flex-col items-end">
+                        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-3 rounded-2xl rounded-tr-none text-sm leading-relaxed shadow-md">
+                            ${escapeHTML(text)}
+                        </div>
+                        <span class="text-[10px] text-slate-500 px-1">${timeStr}</span>
+                    </div>
+                `;
+            }
+
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Loading Dots Indicator
+        function addLoadingIndicator() {
+            const container = document.getElementById('chatMessages');
+            const id = 'loading-' + Date.now();
+            const vibe = VIBES[currentVibe];
+
+            const loadDiv = document.createElement('div');
+            loadDiv.id = id;
+            loadDiv.className = 'flex items-start gap-2.5 animate-popIn';
+            loadDiv.innerHTML = `
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr ${vibe.color} flex items-center justify-center text-white text-xs shrink-0 shadow-md">
+                    <i class="fa-solid ${vibe.icon}"></i>
+                </div>
+                <div class="bg-slate-800/90 p-3 rounded-2xl rounded-tl-none border border-slate-700/60 flex items-center gap-1.5 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce"></span>
+                    <span class="w-2 h-2 rounded-full bg-purple-400 animate-bounce [animation-delay:0.2s]"></span>
+                    <span class="w-2 h-2 rounded-full bg-pink-400 animate-bounce [animation-delay:0.4s]"></span>
+                </div>
+            `;
+            container.appendChild(loadDiv);
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+
+        function removeLoadingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function toggleSendButton(disabled) {
+            const btn = document.getElementById('sendBtn');
+            btn.disabled = disabled;
+        }
+
+        function sendQuickPrompt(promptText) {
+            document.getElementById('userInput').value = promptText;
+            document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+        }
+
+        function clearChat() {
+            conversationHistory = [];
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = `
+                <div class="flex items-start gap-2.5 max-w-[85%] animate-popIn">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white text-xs shrink-0 shadow-md">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="bg-slate-800/90 text-slate-100 p-3 rounded-2xl rounded-tl-none border border-slate-700/60 text-sm leading-relaxed shadow-sm">
+                            Fresh slate! What's on your mind now? ✨
+                        </div>
+                        <span class="text-[10px] text-slate-500 px-1">Just now</span>
+                    </div>
+                </div>
+            `;
+            showToast("Chat cleared!");
+        }
+
+        // Speech Input Web API
+        function speechInput() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                showToast("Voice input isn't supported in this browser.");
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+
+            const micIcon = document.getElementById('micIcon');
+            micIcon.className = 'fa-solid fa-circle-dot text-rose-500 animate-pulse';
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('userInput').value = transcript;
+                micIcon.className = 'fa-solid fa-microphone text-sm';
+            };
+
+            recognition.onerror = () => {
+                micIcon.className = 'fa-solid fa-microphone text-sm';
+                showToast("Couldn't catch that voice snippet.");
+            };
+
+            recognition.onend = () => {
+                micIcon.className = 'fa-solid fa-microphone text-sm';
+            };
+
+            recognition.start();
+        }
+
+        // Sound Toggle
+        function toggleSound() {
+            isSoundEnabled = !isSoundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = isSoundEnabled ? 'fa-solid fa-volume-high text-sm' : 'fa-solid fa-volume-xmark text-sm text-slate-500';
+            showToast(isSoundEnabled ? "Sound enabled" : "Sound muted");
+        }
+
+        // Toasts Utility
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-800 text-slate-200 border border-slate-700 text-xs px-3.5 py-2 rounded-xl shadow-xl flex items-center gap-2 animate-popIn';
+            toast.innerHTML = `<i class="fa-solid fa-circle-info text-indigo-400"></i> ${escapeHTML(msg)}`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+    </script>
+</body>
+</html>
